@@ -1705,10 +1705,9 @@ payload.**
 The app can answer with its session. Notification and widget extensions answer
 with the single-use `response_token` included in the push payload.
 
-**API tokens cannot answer interactions.** Allowing the requesting token to
-answer would bypass owner approval. API-token requests return `403
-session_required`. The requester never receives the plaintext `response_token`;
-it appears only in the device push payload.
+API-token requests return `403 session_required` without a `response_token`.
+The requester never receives the plaintext `response_token`; it appears only
+in the device push payload.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1943,7 +1942,7 @@ Every Hark object carries `schema_version`, currently `1`. A device announces
 the versions it understands when it registers
 ([`POST /devices`](#post-devices),
 [`PUT …/push-to-start-token`](#put-devicesidpush-to-start-token)), and a
-a device with a different version is [excluded from the
+device with a different version is [excluded from the
 send](#choosing-devices). Adding a field does not change the schema version, so
 clients must ignore unknown response fields.
 
@@ -2910,14 +2909,11 @@ malformed form encoding return `invalid_request`.
 }
 ```
 
-`access_token` is an [API token](#api-token) named after the client, carrying
-the scopes the owner approved, and it does not expire: there is no
-`expires_in` and no `refresh_token`, and the token lasts until the owner
-revokes it. It is returned exactly once. A code issues at most one token: the exchange is guarded so that
-two requests presenting the same code cannot both succeed. The code is what the
-endpoint checks first: a request that does not hold a code Hark issued does no
-other work, and in particular never makes Hark fetch a client metadata
-document.
+`access_token` is an [API token](#api-token) named after the client, with the
+approved scopes. It is returned once and remains valid until revoked; the
+response has no `expires_in` or `refresh_token`. Each authorization code can
+be exchanged once, including under concurrent requests. Hark validates the
+code before fetching client metadata.
 
 **Errors** use the RFC 6749 §5.2 form, `{ "error": "…", "error_description": "…" }`:
 
@@ -3085,9 +3081,8 @@ requested scopes with their descriptions, and that the token an approval issues
 lasts until the owner revokes it. A client whose `redirect_uri` is a loopback
 address is labelled as running on the owner's own computer.
 
-**A request Hark cannot answer to the client stays on this page.** An unknown or
-unfetchable `client_id`, or a `redirect_uri` the client did not register, is an
-HTML `400` without a redirect. Every other
+An unknown or unfetchable `client_id`, or an unregistered `redirect_uri`,
+returns an HTML `400` without a redirect. Every other
 problem is reported to the client by redirecting to `redirect_uri` with
 `error`, `error_description`, `state` and `iss` in the query:
 

@@ -285,7 +285,7 @@ status.
 | Variable | Notes |
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection URL, `postgres://` or `postgresql://`. |
-| `HARK_SECRET_KEY` | Root secret for every derived encryption and MAC key. **At least 32 characters.** There is no default: a deployment cannot accidentally run on a well-known key. Rotating it invalidates every stored ciphertext and every outstanding credential. |
+| `HARK_SECRET_KEY` | Root secret for every derived encryption and MAC key. **At least 32 characters.** No default. Rotating it invalidates every stored ciphertext and every outstanding credential. |
 
 ### Server
 
@@ -337,10 +337,8 @@ configuration prevents startup.
 | `HARK_APNS_ATTEMPT_RETENTION_DAYS` | `30` | How many days of APNs delivery-attempt rows to keep. These diagnostic rows are not used while serving requests. A background worker deletes older rows at boot and then daily. 1–3650; notification and event history are untouched. |
 
 The connection is HTTP/2 with provider-token (JWT) authentication; one token is
-cached process-wide and refreshed every 50 minutes. Hark does not retry failed
-pushes, with one exception that cannot duplicate a delivery: a `403
-ExpiredProviderToken` means Apple rejected the JWT rather than the notification,
-so Hark refreshes the token and sends that push again once. See
+cached process-wide and refreshed every 50 minutes. On `403 ExpiredProviderToken`,
+Hark refreshes the token and retries once. Other push failures are not retried. See
 [Push payloads](docs/api.md#push-payloads) in the API contract for what the
 phone receives and what a client can rely on.
 
@@ -355,9 +353,8 @@ Critical Alerts permission in the app.
 | `HARK_RATE_LIMIT_REQUESTER_PER_MINUTE` | `300` | Per webhook service or API token. |
 | `HARK_RATE_LIMIT_ACCOUNT_PER_MINUTE` | `1500` | Across the whole account. |
 
-Secrets never reach the logs: the startup line that echoes the configuration
-redacts the database password and omits the secret key and admin password
-entirely.
+The startup configuration log redacts the database password and omits the
+secret key and admin password.
 
 ---
 
