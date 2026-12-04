@@ -61,7 +61,7 @@ struct SignInView: View {
         Module(label: "Access", variant: .marked) {
             VStack(alignment: .leading, spacing: 20) {
                 FieldFrame(label: "Server", focused: focused == .server) {
-                    TextField("https://hark.abdeen.dev", text: $serverText)
+                    TextField("https://hark.abdeen.industries", text: $serverText)
                         .keyboardType(.URL)
                         .textContentType(.URL)
                         .autocorrectionDisabled()

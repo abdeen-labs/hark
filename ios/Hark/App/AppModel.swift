@@ -32,7 +32,7 @@ final class AppModel {
         case settings
     }
 
-    static let defaultServerURL = URL(string: "https://hark.abdeen.dev")!
+    static let defaultServerURL = URL(string: "https://hark.abdeen.industries")!
 
     // MARK: State
 
