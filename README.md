@@ -413,4 +413,4 @@ those pins offline, and `--refresh` re-fetches the pinned tarballs. See
 
 ## License
 
-[MIT](LICENSE).
+[GNU Affero General Public License v3.0](LICENSE). Copyright 2026 Abdeen Industries.
