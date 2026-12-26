@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ── build ───────────────────────────────────────────────────────────────────
-FROM golang:1.26-alpine AS build
+FROM golang:alpine AS build
 
 WORKDIR /src
 ENV CGO_ENABLED=0 GOOS=linux
@@ -16,7 +16,7 @@ COPY . .
 RUN go build -trimpath -ldflags="-s -w" -o /out/harkd ./cmd/harkd
 
 # ── runtime ─────────────────────────────────────────────────────────────────
-FROM alpine:3.22
+FROM alpine:latest
 
 # ca-certificates: APNs is reached over TLS. tzdata: timestamps are rendered in
 # UTC. The zone database provides complete timezone data.
